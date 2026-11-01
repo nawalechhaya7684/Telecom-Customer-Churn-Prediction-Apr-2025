@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Backend runtime data
+backend/waste.db
+backend/uploads/
+backend/models/*.pt
+backend/models/*.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Datasets and local training outputs
+ml/data/
+ml/outputs/
+
+.DS_Store
