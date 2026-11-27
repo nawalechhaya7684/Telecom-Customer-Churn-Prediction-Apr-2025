@@ -9,6 +9,9 @@ backend/waste.db
 backend/uploads/
 backend/models/*.pt
 backend/models/*.json
+!backend/models/best_model.pt
+!backend/models/model_meta.json
+!backend/models/metrics.json
 
 # Frontend
 frontend/node_modules/

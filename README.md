@@ -5,6 +5,9 @@ An image-based waste classification system for sorting stations. A convolutional
 web console assigns it to a material stream, flags low-confidence results for manual review and
 keeps an audit log of every classification.
 
+The repository includes a trained model in `backend/models/`. Start with
+[Run the backend](#run-the-backend) to use it.
+
 **Classes** (from the [TrashNet](https://github.com/garythung/trashnet) dataset):
 
 | Class | Stream code | Target stream |
@@ -41,7 +44,7 @@ Waste-Classification/
 │   └── requirements.txt
 ├── backend/
 │   ├── app/                 # FastAPI app (routes, model loading, database, schemas)
-│   ├── models/              # best_model.pt + model_meta.json go here
+│   ├── models/              # trained weights, metadata, and test metrics
 │   ├── tests/
 │   └── requirements.txt
 └── frontend/                # React + Vite web app
@@ -49,7 +52,7 @@ Waste-Classification/
 
 ---
 
-## 1. Train the model
+## Train or replace the model
 
 Both options run the same pipeline and produce the same two files the backend needs:
 **`best_model.pt`** (weights) and **`model_meta.json`** (class names, input size, normalization,
@@ -67,8 +70,8 @@ fine-tuned with early stopping.
 3. Run the cells from top to bottom. The notebook mounts Google Drive, downloads TrashNet to
    `MyDrive/waste-classification/data/` (only once) and writes the results to
    `MyDrive/waste-classification/outputs/`. Expect roughly 15–25 minutes on a T4.
-4. Download `best_model.pt` and `model_meta.json` (from Drive, or with the last notebook cell)
-   and copy them into `backend/models/`.
+4. Download `best_model.pt`, `model_meta.json`, and `metrics.json` from Drive or the last notebook
+   cell. Copy them into `backend/models/`.
 
 ### Option B – Train locally
 
@@ -83,8 +86,9 @@ pip install -r requirements.txt    # for CUDA, install the matching torch build 
 python train.py --copy-to-backend
 ```
 
-The script downloads TrashNet into `ml/data/`, writes the results to `ml/outputs/`, and with
-`--copy-to-backend` copies the model straight into `backend/models/`.
+The script downloads TrashNet into `ml/data/` and writes the results to `ml/outputs/`.
+With `--copy-to-backend`, it copies the weights and metadata into `backend/models/`.
+Copy `ml/outputs/metrics.json` into `backend/models/` to update the test report.
 
 Useful options (`python train.py --help` for all):
 
@@ -99,7 +103,7 @@ Useful options (`python train.py --help` for all):
 
 ---
 
-## 2. Run the backend
+## Run the backend
 
 Requires Python 3.10–3.12 (3.11 recommended).
 
@@ -134,7 +138,7 @@ pytest
 | DELETE | `/api/history` | Delete all records |
 | GET | `/api/stats` | Totals, per-class counts, recovery and review counts, confidence histogram |
 
-## 3. Run the frontend
+## Run the frontend
 
 Requires Node.js 18 or newer.
 
